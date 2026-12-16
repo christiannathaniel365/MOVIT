@@ -431,15 +431,30 @@ fun TrendBars(exerciseName: String, scores: List<Int>) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.Bottom,   // batang tumbuh dari bawah
         ) {
-            scores.forEachIndexed { index, score ->
-                val isLast = index == scores.lastIndex
+            // Selalu 5 slot; slot kosong (null) di kiri, data asli di kanan.
+            val slots: List<Int?> = List(5 - scores.size.coerceAtMost(5)) { null } + scores.takeLast(5)
+
+            slots.forEachIndexed { index, score ->
+                val isLatest = index == slots.lastIndex
+                // Rel: latar abu-abu setinggi penuh, selalu terlihat
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxHeight(score / 100f)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(if (isLast) MovitTheme.colors.selected else MovitTheme.colors.barSoft),
-                )
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(MovitTheme.colors.subtle),
+                    contentAlignment = Alignment.BottomCenter,
+                ) {
+                    // Isi: batang skor, tumbuh dari bawah
+                    if (score != null) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .fillMaxHeight(score / 100f)
+                                .background(if (isLatest) MovitTheme.colors.selected else MovitTheme.colors.barSoft)
+                        )
+                    }
+                }
             }
         }
     }
