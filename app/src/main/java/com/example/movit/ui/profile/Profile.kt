@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -27,6 +28,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,6 +37,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.movit.R
+import com.example.movit.data.ExerciseLog
+import com.example.movit.data.ExerciseLogRepository
+import com.example.movit.data.SetResult
 import com.example.movit.ui.theme.MovitStrings
 import com.example.movit.ui.theme.MovitTheme
 
@@ -62,6 +67,7 @@ fun ProfileScreen(
     onLogoutClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val repo = remember { ExerciseLogRepository() }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -173,8 +179,26 @@ fun ProfileScreen(
 
         // 5. Tombol keluar
         LogoutButton(onLogout = onLogoutClick)
+
+
+        Button(onClick = {
+            val log = ExerciseLog(
+                exerciseId = "push_up",
+                targetSets = 3,
+                targetAmount = 5,
+                sets = listOf(
+                    SetResult(setNumber = 1, totalAmount = 5, correctAmount = 4),
+                    SetResult(setNumber = 2, totalAmount = 7, correctAmount = 6),
+                    SetResult(setNumber = 3, totalAmount = 8, correctAmount = 3),
+                ),
+            )
+            repo.save(log)
+        }) {
+            Text("Tes simpan log")
+        }
     }
 }
+
 
 // ───────────── KARTU STATISTIK ─────────────
 @Composable
@@ -292,7 +316,7 @@ private fun LogoutButton(onLogout: () -> Unit) {
 // ───────────── PREVIEW ─────────────
 private val previewProfile = UserProfile(
     name = "abii",
-    level = "Pemula",
+    level = "Beginner",
     joined = "November 2026",
     totalSessions = 18,
     streak = 6,

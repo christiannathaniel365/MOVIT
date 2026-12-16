@@ -68,7 +68,7 @@ fun MainScreen(
                 MovitTab.PROFIL -> ProfileScreen(
                     profile = UserProfile(
                         name = "Raka",
-                        level = "Pemula",
+                        level = "Beginner",
                         joined = "November 2026",
                         totalSessions = 18,
                         streak = 6,
