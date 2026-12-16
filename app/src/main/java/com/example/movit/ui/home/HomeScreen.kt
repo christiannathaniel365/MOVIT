@@ -35,7 +35,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import com.example.movit.ui.theme.Emerald500
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.Dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.movit.data.catalog.ExerciseType
+import com.example.movit.data.catalog.Exercises
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlin.math.abs
 enum class ExerciseStatus { DONE, NEXT, TODO }
 
@@ -46,7 +56,19 @@ data class TodayExercise(
     val score: Int? = null,   // hanya ada untuk gerakan yang sudah selesai
 )
 @Composable
-fun HomeScreen(modifier: Modifier = Modifier) {
+fun HomeScreen(
+    modifier: Modifier = Modifier,
+    viewModel: HomeViewModel = viewModel(),
+    ) {
+    val state by viewModel.uiState.collectAsState()
+
+    // Muat ulang setiap kali Beranda tampil
+    LaunchedEffect(Unit) { viewModel.load() }
+
+    // Contoh hasil: "Rabu, 16 Desember"
+    val dateText = remember {
+        SimpleDateFormat("EEEE, d MMMM", Locale.forLanguageTag("id-ID")).format(Date())
+    }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -54,28 +76,44 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        HomeHeader(name = "Raka", dateText = "Selasa, 17 November", streak = 0)
+        HomeHeader(name = state.nickname, dateText = dateText , streak = state.streak)
         TodayWorkoutCard(
             programName = "Dasar Kekuatan",
             day = 3,
-            minutesDone = 9,
-            minutesTarget = 15,
+            minutesDone = state.minutesToday,
+            minutesTarget = state.dailyTargetMin,
             exercises = listOf(
                 TodayExercise("Squat", "3×10", ExerciseStatus.DONE, score = 86),
                 TodayExercise("Push-up", "3×8", ExerciseStatus.NEXT),
                 TodayExercise("Plank", "3×20 detik", ExerciseStatus.TODO),
             ),
         )
-        LastResultCard(
-            exerciseName = "Squat",
-            whenText = "kemarin",
-            score = 86,
-            reps = 30,
-            duration = "6:12",
-            trend = listOf(72, 76, 78, 86, 82),
-            focusTip = "Jaga punggung tetap tegak",
-            focusCount = 4,
-        )
+        val last = state.lastLog
+        if (last != null) {
+            val info = Exercises.byId(last.exerciseId)
+            LastResultCard(
+                exerciseName = info?.name ?: last.exerciseId,
+                whenText = relativeDayText(last.startedAt),
+                score = last.accuracyPercent,
+                amount = last.sets.sumOf { it.totalAmount },
+                amountLabel = if (info?.type == ExerciseType.HOLD) "Detik" else "amountLabel",
+                duration = formatDuration(last.durationSec),
+                trend = state.recentScores,
+            )
+        } else {
+            MovitCard {
+                Text(
+                    text = "Hasil terakhir",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MovitTheme.colors.text,
+                )
+                Text(
+                    text = "Belum ada latihan. Yuk mulai gerakan pertamamu!",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MovitTheme.colors.muted,
+                )
+            }
+        }
     }
 }
 
@@ -297,12 +335,16 @@ fun LastResultCard(
     exerciseName: String,
     whenText: String,
     score: Int,
-    reps: Int,
+    /** Total repetisi (REPS) atau total detik (HOLD). */
+    amount: Int,
+    /** "Repetisi" atau "Detik", sesuai jenis gerakan. */
+    amountLabel: String,
     duration: String,
     trend: List<Int>,
-    focusTip: String,
-    focusCount: Int,
-) {
+    /** Tips koreksi postur; null = kotak "Fokus berikutnya" tidak ditampilkan. */
+    focusTip: String? = null,
+    focusCount: Int = 0,
+)  {
     MovitCard(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -326,12 +368,14 @@ fun LastResultCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             StatTile(value = "$score%", label = "Postur tepat", modifier = Modifier.weight(1f), valueColor = MovitTheme.colors.accent)
-            StatTile(value = "$reps", label = "Repetisi", modifier = Modifier.weight(1f))
+            StatTile(value = "$amount", label = "Repetisi", modifier = Modifier.weight(1f))
             StatTile(value = duration, label = "Durasi", modifier = Modifier.weight(1f))
         }
 
         TrendBars(exerciseName = exerciseName, scores = trend)
-        FocusTip(tip = focusTip, count = focusCount)
+        if (focusTip != null) {
+            FocusTip(tip = focusTip, count = focusCount)
+        }
     }
 }
 
@@ -351,16 +395,21 @@ fun StatTile(value: String, label: String, modifier: Modifier = Modifier, valueC
 
 @Composable
 fun TrendBars(exerciseName: String, scores: List<Int>) {
-    val change = scores.last() - scores[scores.size - 2]   // skor terakhir - skor sebelumnya
+    val change: Int? = if (scores.size >= 2) {
+        scores.last() - scores[scores.size - 2]
+    } else {
+        null
+    }   // skor terakhir - skor sebelumnya
     val trendText = when {
+        change == null -> "Sesi pertama"
         change > 0 -> "Naik $change%"
         change < 0 -> "Turun ${abs(change)}%"
         else -> "Sama seperti sesi lalu"
     }
     val trendColor = when {
+        change == null || change == 0 -> MovitTheme.colors.muted
         change > 0 -> MovitTheme.colors.accent
-        change < 0 -> MovitTheme.colors.orange
-        else -> MovitTheme.colors.muted
+        else -> MovitTheme.colors.orange
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
