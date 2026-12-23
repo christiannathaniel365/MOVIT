@@ -83,6 +83,24 @@ object MovitStrings {
         const val haveAccount = "Sudah punya akun?"
     }
 
+    // ===== SETUP PAGE =====
+    object Setup {
+        const val title = "Atur profil latihanmu"
+        const val subtitle = "Biar MOVIT bisa menyesuaikan program untukmu."
+        const val levelLabel = "Level kamu"
+        const val levelBeginnerDesc = "Baru mulai atau jarang olahraga"
+        const val levelIntermediateDesc = "Sudah rutin latihan 2–3x seminggu"
+        const val dailyTargetLabel = "Target latihan harian"
+        const val minuteUnit = "menit"
+        const val otherDuration = "Lainnya"
+        const val injuryQuestion = "Apakah punya riwayat cedera / nyeri sendi?"
+        const val injuryAreaLabel = "Bagian tubuh yang pernah cedera"
+        const val areaKnee = "Lutut"
+        const val areaShoulder = "Siku / Bahu"
+        const val areaWaist = "Pinggang"
+        const val areaWrist = "Pergelangan tangan"
+        const val areaAnkle = "Pergelangan kaki (Ankle)"
+    }
 
     // ===== 05 BERANDA =====
     object Home {
@@ -167,6 +185,7 @@ object MovitStrings {
 
     // ===== 12 PROGRES =====
     object Progress {
+        fun percent(value: Int) = "$value%"
         const val title = "Progres"
         const val thisWeek = "Minggu ini"
         const val thisMonth = "Bulan ini"
@@ -174,7 +193,7 @@ object MovitStrings {
         const val minutes = "Menit"
         const val avgPosture = "Rata-rata postur"
         const val postureScore = "Skor postur"
-        const val history = "Riwayat sesi"
+        const val sessionHistory = "Riwayat sesi"
     }
 
     // ===== 13 PENCAPAIAN =====
@@ -219,4 +238,5 @@ object MovitStrings {
         const val reminder = "Pengingat latihan"
         fun reminderDesc(time: String) = "Setiap hari pukul $time"
     }
+
 }

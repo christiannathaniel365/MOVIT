@@ -49,6 +49,7 @@ fun LoginScreen(
     onLoggedIn: () -> Unit,
     onRegisterClick: () -> Unit,
     onForgotClick: () -> Unit,
+    onGuestClick: ()-> Unit,
     viewModel: AuthViewModel = viewModel(),
 ) {
     // Baca papan skor dari ViewModel
@@ -75,6 +76,10 @@ fun LoginScreen(
         onForgotClick = {
             viewModel.resetState()
             onForgotClick()
+        },
+        onGuestClick = {
+            viewModel.resetState()
+            onGuestClick()
         }
     )
 

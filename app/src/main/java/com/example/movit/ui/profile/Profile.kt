@@ -32,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.movit.R
 import com.example.movit.ui.theme.MovitStrings
@@ -69,7 +68,7 @@ fun ProfileScreen(
             .padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        // 1. Judul
+        // 1. Judul profil
         Text(
             text = MovitStrings.Profile.title,
             style = MaterialTheme.typography.headlineMedium,
@@ -286,37 +285,5 @@ private fun LogoutButton(onLogout: () -> Unit) {
             text = MovitStrings.Profile.logout,
             style = MaterialTheme.typography.titleSmall
         )
-    }
-}
-
-// ───────────── PREVIEW ─────────────
-private val previewProfile = UserProfile(
-    name = "abii",
-    level = "Pemula",
-    joined = "November 2026",
-    totalSessions = 18,
-    streak = 6,
-    badges = 2,
-    programName = "Dasar Kekuatan",
-    dailyTargetMinutes = 15,
-)
-
-@Preview(showBackground = true, name = "Light")
-@Composable
-private fun ProfileLightPreview() {
-    MovitTheme(darkTheme = false) {
-        Box(Modifier.background(MovitTheme.colors.background)) {
-            ProfileScreen(profile = previewProfile)
-        }
-    }
-}
-
-@Preview(showBackground = true, name = "Dark")
-@Composable
-private fun ProfileDarkPreview() {
-    MovitTheme(darkTheme = true) {
-        Box(Modifier.background(MovitTheme.colors.background)) {
-            ProfileScreen(profile = previewProfile)
-        }
     }
 }

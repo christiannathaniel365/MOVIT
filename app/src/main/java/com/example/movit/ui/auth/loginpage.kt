@@ -46,6 +46,7 @@ fun LoginPage(
     onForgotClick: () -> Unit = {},
     onGoogleClick: () -> Unit = {},
     onRegisterClick: () -> Unit = {},
+    onGuestClick: () -> Unit = {},
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -228,5 +229,19 @@ fun LoginPage(
                 modifier = Modifier.clickable { onRegisterClick() },
             )
         }
+
+        Spacer(Modifier.height(16.dp))
+
+        //--- "Massuk Sebagai Tamu"-----
+        Text(
+            text = "Masuk sebagail tamu",
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.accent,
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .clickable { onGuestClick() },
+        )
+
+
     }
 }
